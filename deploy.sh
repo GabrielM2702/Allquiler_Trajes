@@ -23,7 +23,7 @@ echo "📦 Ejecutando migraciones..."
 php artisan migrate --force
 
 # Ejecutar seeders solo si la tabla users está vacía (primer deploy)
-USER_COUNT=$(php artisan tinker --execute="echo \App\Models\User::count();")
+USER_COUNT=$(php artisan tinker --execute="echo \App\Models\User::count();" 2>/dev/null | tr -d '\n')
 if [ "$USER_COUNT" -eq 0 ]; then
     echo "🌱 Base de datos vacía, ejecutando seeders..."
     php artisan db:seed --force

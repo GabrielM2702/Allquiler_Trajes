@@ -5,17 +5,14 @@ services:
   # Servicio Web Laravel
   - type: web
     name: inkillay
-    runtime: docker
-    plan: starter
+    runtime: native
+    plan: free
     region: oregon
     branch: main
     buildCommand: |
       composer install --no-dev --optimize-autoloader --no-interaction
       npm ci --ignore-scripts
       npm run build
-      php artisan config:cache
-      php artisan route:cache
-      php artisan view:cache
     startCommand: bash deploy.sh && php artisan serve --host=0.0.0.0 --port=$PORT
     envVars:
       - key: APP_NAME
@@ -30,8 +27,10 @@ services:
         value: https://inkillay.onrender.com
       - key: LOG_CHANNEL
         value: errorlog
+      - key: LOG_LEVEL
+        value: error
       - key: DB_CONNECTION
-        value: mysql
+        value: pgsql
       - key: DB_HOST
         fromDatabase:
           name: inkillay-db
@@ -54,16 +53,27 @@ services:
           property: password
       - key: SESSION_DRIVER
         value: database
+      - key: SESSION_LIFETIME
+        value: "120"
       - key: CACHE_STORE
         value: database
       - key: QUEUE_CONNECTION
         value: database
       - key: FILESYSTEM_DISK
         value: public
+      - key: BROADCAST_CONNECTION
+        value: log
+      - key: MAIL_MAILER
+        value: log
+      - key: MAIL_FROM_ADDRESS
+        value: noreply@inkillay.com
+      - key: MAIL_FROM_NAME
+        value: Inkillay
 
 databases:
-  # Base de datos MySQL
+  # Base de datos PostgreSQL (gratuita en Render)
   - name: inkillay-db
-    plan: starter
-    databaseName: inkillay
+    plan: free
+    databaseName: inkillay_db
     user: inkillay_user
+    region: oregon
