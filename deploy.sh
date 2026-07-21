@@ -69,7 +69,7 @@ php artisan storage:link --force 2>/dev/null || true
 echo "⚡ Optimizando para producción..."
 php artisan config:cache
 php artisan route:cache
-php artisan view:cache
+# view:cache se omite — las vistas se compilan en tiempo real
 
 echo "✅ Deploy completado exitosamente!"
 echo ""

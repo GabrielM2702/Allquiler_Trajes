@@ -43,8 +43,9 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction --prefer-di
 # Instalar dependencias Node y compilar assets
 RUN npm ci --ignore-scripts && npm run build && rm -rf node_modules
 
-# Permisos de storage
-RUN chmod -R 775 storage bootstrap/cache \
+# Permisos de storage y crear directorios necesarios
+RUN mkdir -p storage/framework/views storage/framework/cache storage/framework/sessions \
+    && chmod -R 775 storage bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 
 # Exponer puerto
