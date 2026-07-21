@@ -1,0 +1,69 @@
+# Configuración para Render.com
+# Define servicios, base de datos y variables de entorno
+
+services:
+  # Servicio Web Laravel
+  - type: web
+    name: inkillay
+    runtime: docker
+    plan: starter
+    region: oregon
+    branch: main
+    buildCommand: |
+      composer install --no-dev --optimize-autoloader --no-interaction
+      npm ci --ignore-scripts
+      npm run build
+      php artisan config:cache
+      php artisan route:cache
+      php artisan view:cache
+    startCommand: bash deploy.sh && php artisan serve --host=0.0.0.0 --port=$PORT
+    envVars:
+      - key: APP_NAME
+        value: Inkillay
+      - key: APP_ENV
+        value: production
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_DEBUG
+        value: false
+      - key: APP_URL
+        value: https://inkillay.onrender.com
+      - key: LOG_CHANNEL
+        value: errorlog
+      - key: DB_CONNECTION
+        value: mysql
+      - key: DB_HOST
+        fromDatabase:
+          name: inkillay-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: inkillay-db
+          property: port
+      - key: DB_DATABASE
+        fromDatabase:
+          name: inkillay-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: inkillay-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: inkillay-db
+          property: password
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: FILESYSTEM_DISK
+        value: public
+
+databases:
+  # Base de datos MySQL
+  - name: inkillay-db
+    plan: starter
+    databaseName: inkillay
+    user: inkillay_user
